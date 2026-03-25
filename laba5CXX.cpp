@@ -1,74 +1,72 @@
-#include <iostream> 
-#include <fstream>  
-#include <vector>   
-#include <string>   
-#include <chrono>   
-#include <gmp.h>   
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <chrono>
+#include <gmp.h>
 
-//классический алгоритм проверки числа на простоту
+// классический алгоритм проверки числа на простоту
 
-bool classic_alg(mpz_t n){
-	if (mpz_cmp_ui(n, 2) < 0)
+/*bool classic_alg(mpz_t n){
+    if (mpz_cmp_ui(n, 2) < 0)
         return false;
     if (mpz_cmp_ui(n, 2) == 0 || mpz_cmp_ui(n, 3) == 0)
         return true; // 2 и 3 простые
     if (mpz_tstbit(n, 0) == 0)
-        return false; 
-        
-    
+        return false;
+
+
     mpz_t i, limit, rem;
     mpz_inits(i, limit, rem, NULL);
-    
+
     mpz_sqrt(limit,n); //нахожу квадртный корень из n
     mpz_set_ui(i,3); //начинаю с 3 (до корня из n)
-    
+
     while( mpz_cmp(i,limit) <= 0){
-		mpz_mod(rem,n,i);
-		if(mpz_cmp_ui(rem,0) == 0){
-			mpz_clears(i,limit,rem, NULL);
-			return false;
-			}
-			
-			mpz_add_ui(i,i,2); // шаг 2, так как мы пропускаем четные числа
-		
-		}
-	mpz_clears(i,limit,rem,NULL);
-	return true;
-     
+        mpz_mod(rem,n,i);
+        if(mpz_cmp_ui(rem,0) == 0){
+            mpz_clears(i,limit,rem, NULL);
+            return false;
+            }
 
-	
-	
-	}
+            mpz_add_ui(i,i,2); // шаг 2, так как мы пропускаем четные числа
 
+        }
+    mpz_clears(i,limit,rem,NULL);
+    return true;
+
+
+
+
+    }*/
 
 // Функция теста Миллера-Рабина
 // n — число для проверки, k — количество раундов (в теории рекомендовано 20)
 bool miller_rabin_test(mpz_t n, int k)
 {
 
-   
     if (mpz_cmp_ui(n, 2) < 0)
         return false;
     if (mpz_cmp_ui(n, 2) == 0 || mpz_cmp_ui(n, 3) == 0)
         return true; // 2 и 3 простые
     if (mpz_tstbit(n, 0) == 0)
-        return false; 
+        return false;
 
     // Представление n - 1 = 2^s * d
     // Нам нужно вынести все двойки из (n-1)
     mpz_t d, n_minus_1, a, x, n_minus_1_val;
     mpz_inits(d, n_minus_1, a, x, n_minus_1_val, NULL);
 
-    mpz_sub_ui(n_minus_1, n, 1);       
+    mpz_sub_ui(n_minus_1, n, 1);
     mpz_set(n_minus_1_val, n_minus_1); // Сохраняем значение n-1 для сравнений
     mpz_set(d, n_minus_1);             // Начинаем поиск d с n-1
 
     unsigned long s = 0;
-    
+
     while (mpz_tstbit(d, 0) == 0)
     {
-        mpz_fdiv_q_2exp(d, d, 1); 
-        s++;                      
+        mpz_fdiv_q_2exp(d, d, 1);
+        s++;
     }
 
     // Настройка генератора случайных чисел (для выбора 'a')
@@ -95,7 +93,7 @@ bool miller_rabin_test(mpz_t n, int k)
         if (mpz_cmp_ui(x, 1) == 0 || mpz_cmp(x, n_minus_1_val) == 0)
             continue;
 
-        // Цикл по r от 1 до s - 1 
+        // Цикл по r от 1 до s - 1
         bool composite = true;
         for (unsigned long r = 1; r < s; r++)
         {
@@ -124,7 +122,7 @@ bool miller_rabin_test(mpz_t n, int k)
 
 int main()
 {
-   
+
     std::ifstream infile("inputJUL.txt");
     if (!infile.is_open())
     {
@@ -137,7 +135,6 @@ int main()
     std::string line;
     int count = 1;
 
-
     // Читаем файл построчно
     while (std::getline(infile, line))
     {
@@ -146,23 +143,23 @@ int main()
 
         // Переводим строку в формат длинного числа GMP
         mpz_set_str(n, line.c_str(), 10);
-		
-		//ЗАМЕНИРЯЕМ ПЕРВОЕ ЧИСЛО
-		if(count == 1){
-			std::cout << "ЗАПУСК КЛАССИЧЕСКОГО АЛГОРИТМА ДЛЯ ПЕРВОГО ЧИСЛА"<<std::endl;
-			
-			auto s_start = std::chrono::high_resolution_clock::now();
-			bool res_classic = classic_alg(n);
-			
-			auto s_end = std::chrono::high_resolution_clock::now();
+
+        // ЗАМЕНИРЯЕМ ПЕРВОЕ ЧИСЛО
+        /*if(count == 1){
+            std::cout << "ЗАПУСК КЛАССИЧЕСКОГО АЛГОРИТМА ДЛЯ ПЕРВОГО ЧИСЛА"<<std::endl;
+
+            auto s_start = std::chrono::high_resolution_clock::now();
+            bool res_classic = classic_alg(n);
+
+            auto s_end = std::chrono::high_resolution_clock::now();
             std::chrono::duration<double> s_diff = s_end - s_start;
             std::cout << "№" << count << " | Длина: " << line.length() << " | "
                   << (res_classic ? "ПРОСТОЕ " : "СОСТАВНОЕ")
                   << " | " << s_diff.count() << " сек." << std::endl;
-        
-			
-			}
-        //начало теста МИллера-Рабина
+
+
+            }*/
+        // начало теста МИллера-Рабина
         auto start = std::chrono::high_resolution_clock::now();
 
         // Выполняем тест (k=20)
@@ -170,9 +167,7 @@ int main()
 
         auto end = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> diff = end - start;
-		
-		
-        
+
         std::cout << "№" << count << " | Длина: " << line.length() << " | "
                   << (result ? "ПРОСТОЕ " : "СОСТАВНОЕ")
                   << " | " << diff.count() << " сек." << std::endl;
